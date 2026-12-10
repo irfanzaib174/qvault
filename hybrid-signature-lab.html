@@ -63,9 +63,9 @@ const setStatus=(id,msg,kind="")=>{$(id).textContent=msg;$(id).className="status
 function update(){ $("disconnect").disabled=!provider;$("sign").disabled=!(provider&&account&&keys);$("generate").disabled=false; }
 async function connect(){
  const candidates=window.ethereum?.providers||[window.ethereum].filter(Boolean);
- provider=candidates.find(p=>p?.isRabby)||window.ethereum;
- if(!provider){setStatus("walletStatus","No injected wallet detected. Install or enable Rabby/MetaMask.","bad");return}
- try{const a=await provider.request({method:"eth_requestAccounts"});account=a[0]||null;if(!account)throw Error("No account returned");const chain=await provider.request({method:"eth_chainId"});setStatus("walletStatus","Connected: "+account+" · chain "+parseInt(chain,16),"good");}
+ const selected=candidates.find(p=>p?.isRabby)||window.ethereum;
+ if(!selected){setStatus("walletStatus","No injected wallet detected. Install or enable Rabby/MetaMask.","bad");return}
+ try{const a=await selected.request({method:"eth_requestAccounts"});account=a[0]||null;if(!account)throw Error("No account returned");provider?.removeListener?.("accountsChanged",onAccounts);provider?.removeListener?.("chainChanged",onChain);provider=selected;provider.on?.("accountsChanged",onAccounts);provider.on?.("chainChanged",onChain);const chain=await provider.request({method:"eth_chainId"});setStatus("walletStatus","Connected: "+account+" · chain "+parseInt(chain,16),"good");}
  catch(e){provider=null;account=null;setStatus("walletStatus",(e.message||"Wallet connection cancelled").slice(0,160),"bad")}update();
 }
 $("connect").addEventListener("click",connect);
@@ -112,7 +112,6 @@ $("clear").addEventListener("click",()=>{
  if(keys?.secretKey)keys.secretKey.fill(0);
  keys=null;last=null;$("publicKey").textContent="Not generated";$("signature").textContent="Not signed";$("challenge").textContent="Not created";$("pqResult").textContent="Not signed";$("evmResult").textContent="Not signed";$("tamper").disabled=true;setStatus("keyStatus","Temporary key cleared from page memory.","warn");setStatus("signStatus","Generate a new keypair to begin.");setStatus("tamperStatus","Complete a hybrid signature first.");update();
 });
-if(window.ethereum?.on){provider=window.ethereum;provider.on("accountsChanged",onAccounts);provider.on("chainChanged",onChain);provider=null;}
 update();
 </script>
 </body></html>
