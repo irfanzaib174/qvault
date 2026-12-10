@@ -36,8 +36,9 @@ test('smart account lab is QMS-chain-gated and clearly draft-only', () => {
 });
 
 test('research page distinguishes design proposal from implemented cryptography', () => {
-  assert.match(research, /does not currently generate ML-DSA keys/);
-  assert.match(research, /design proposal, not a cryptographic implementation/);
+  assert.match(research, /does not have an ML-DSA-enabled smart account/);
+  assert.match(research, /browser-only ML-DSA-44 key-generation, signing, and verification demo/);
+  assert.match(research, /not integrated into wallet transfers or on-chain account validation/);
   assert.match(research, /FIPS 204/);
 });
 
