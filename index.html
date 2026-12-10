@@ -407,6 +407,7 @@
             <p class="small" id="wallet-message" role="status" style="margin-top:12px">Connection is optional. Only approve the connection in your wallet if you trust this page.</p>
           </div>
           <div class="actions" style="justify-content:flex-end">
+            <button class="btn" id="add-qms-network" type="button">Add QMS Testnet</button>
             <button class="btn primary" id="connect-wallet" type="button">Connect Wallet</button>
             <button class="btn" id="disconnect-wallet" type="button" hidden>Disconnect</button>
           </div>
@@ -786,7 +787,8 @@
       "0x89": { name: "Polygon", api: "https://polygon.blockscout.com/api/v2/addresses/", explorer: "https://polygon.blockscout.com/tx/" },
       "0xa": { name: "Optimism", api: "https://optimism.blockscout.com/api/v2/addresses/", explorer: "https://optimism.blockscout.com/tx/" },
       "0xa4b1": { name: "Arbitrum One", api: "https://arbitrum.blockscout.com/api/v2/addresses/", explorer: "https://arbitrum.blockscout.com/tx/" },
-      "0x2105": { name: "Base", api: "https://base.blockscout.com/api/v2/addresses/", explorer: "https://base.blockscout.com/tx/" }
+      "0x2105": { name: "Base", api: "https://base.blockscout.com/api/v2/addresses/", explorer: "https://base.blockscout.com/tx/" },
+      "0x4c18": { name: "QMS Testnet", api: "https://testnet.qmsscan.io/api/v2/addresses/", explorer: "https://testnet.qmsscan.io/tx/" }
     };
     function addTxCell(row, text) {
       const cell = document.createElement("td");
@@ -917,6 +919,7 @@
     let activeProvider = null;
 
     const networkNames = {
+      "0x4c18": "QMS Testnet",
       "0x1": "Ethereum Mainnet",
       "0xaa36a7": "Sepolia Testnet",
       "0x5": "Goerli (deprecated)",
@@ -940,7 +943,8 @@
         "0x89":"https://polygonscan.com/address/", "0x13882":"https://amoy.polygonscan.com/address/",
         "0xa":"https://optimistic.etherscan.io/address/", "0xa4b1":"https://arbiscan.io/address/",
         "0x2105":"https://basescan.org/address/", "0x14a34":"https://sepolia.basescan.org/address/",
-        "0x38":"https://bscscan.com/address/", "0x61":"https://testnet.bscscan.com/address/"
+        "0x38":"https://bscscan.com/address/", "0x61":"https://testnet.bscscan.com/address/",
+        "0x4c18":"https://testnet.qmsscan.io/address/"
       };
       return bases[String(chainId).toLowerCase()] ? bases[String(chainId).toLowerCase()] + address : null;
     }
@@ -1021,6 +1025,41 @@
         walletMessage.textContent = "Could not read wallet details. Check your wallet extension and try again.";
       }
     }
+
+    const addQmsNetworkButton = document.getElementById("add-qms-network");
+    addQmsNetworkButton.addEventListener("click", async () => {
+      if (!window.ethereum || typeof window.ethereum.request !== "function") {
+        walletMessage.textContent = "No compatible browser wallet found. Install Rabby or MetaMask, then reload this page.";
+        return;
+      }
+      addQmsNetworkButton.disabled = true;
+      addQmsNetworkButton.textContent = "Opening wallet…";
+      try {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [{
+            chainId: "0x4c18",
+            chainName: "QMS Testnet",
+            nativeCurrency: { name: "QMS", symbol: "QMS", decimals: 18 },
+            rpcUrls: ["https://rpc.testnet.qms.finance"],
+            blockExplorerUrls: ["https://testnet.qmsscan.io"]
+          }]
+        });
+        try {
+          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x4c18" }] });
+        } catch (switchError) {
+          if (!switchError || switchError.code !== 4902) throw switchError;
+        }
+        walletMessage.textContent = "QMS Testnet was added. Connect your wallet to view its public address and balance.";
+      } catch (error) {
+        walletMessage.textContent = error && error.code === 4001
+          ? "Network addition was rejected in the wallet."
+          : "Could not add QMS Testnet. You can add it manually using the official network details below.";
+      } finally {
+        addQmsNetworkButton.disabled = false;
+        addQmsNetworkButton.textContent = "Add QMS Testnet";
+      }
+    });
 
     connectWalletButton.addEventListener("click", async () => {
       if (!window.ethereum || typeof window.ethereum.request !== "function") {
