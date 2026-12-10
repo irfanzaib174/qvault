@@ -12,6 +12,8 @@ QVault is an early-stage educational and integration prototype exploring wallet 
 - Post-Quantum Research: https://irfanzaib174.github.io/qvault/research.html
 - Hybrid Signature Lab: https://irfanzaib174.github.io/qvault/hybrid-signature-lab.html
 
+The Hybrid Signature Lab is an experimental, browser-only FIPS 204 ML-DSA-44 proof of concept. It does not protect on-chain wallet transfers or deploy a quantum-resistant account.
+
 ## Current capabilities
 
 - **QMS Testnet network setup** — Add QMS Testnet (Chain ID 19480) to an injected wallet.
