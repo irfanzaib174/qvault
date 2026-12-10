@@ -10,6 +10,7 @@ QVault is an early-stage educational and integration prototype exploring wallet 
 - Wallet prototype: https://irfanzaib174.github.io/qvault/wallet.html
 - Smart Account Lab: https://irfanzaib174.github.io/qvault/smart-account-lab.html
 - Post-Quantum Research: https://irfanzaib174.github.io/qvault/research.html
+- Hybrid Signature Lab: https://irfanzaib174.github.io/qvault/hybrid-signature-lab.html
 
 ## Current capabilities
 
