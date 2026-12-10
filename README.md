@@ -7,12 +7,13 @@ QVault is an early-stage educational and integration prototype exploring wallet 
 ## Live demos
 
 - Main project: https://irfanzaib174.github.io/qvault/
+- Wallet prototype: https://irfanzaib174.github.io/qvault/wallet.html
 - Smart Account Lab: https://irfanzaib174.github.io/qvault/smart-account-lab.html
 
 ## Current capabilities
 
 - **QMS Testnet network setup** — Add QMS Testnet (Chain ID 19480) to an injected wallet.
-- **Read-only wallet connection** — Display public wallet information.
+- **Wallet prototype** — Connect an injected wallet, read its public address and native balance, check QMS RPC availability, and send native QMS test tokens on QMS Testnet after explicit wallet approval.
 - **QMS explorer links and transaction history** — Inspect public on-chain information.
 - **Wallet safety learning center and quiz** — Educational security content.
 - **Smart Account Lab** — Connect an injected test wallet, validate a target address and hex call data, and create a local educational UserOperation draft with missing infrastructure fields explicitly marked.
@@ -36,7 +37,7 @@ The Smart Account Lab is an educational client-side draft builder, **not** a dep
 
 QVault does **not** implement ML-DSA, replace ordinary Ethereum wallet signatures, audit contracts, or provide quantum-resistant wallet protection. The QMS protocol's hybrid ML-DSA-44 and Ed25519 finality mechanism is a network-level feature; it does not mean ordinary user wallet signatures are post-quantum.
 
-See the [QMS Testnet 2 integration plan](docs/QMS_TESTNET2_INTEGRATION.md).
+See the [QMS Testnet 2 integration plan](docs/QMS_TESTNET2_INTEGRATION.md) and the [verified build status and technical plan](docs/BUILD_STATUS_AND_PLAN.md).
 
 ## Next engineering milestones
 
@@ -56,7 +57,7 @@ See the [QMS Testnet 2 integration plan](docs/QMS_TESTNET2_INTEGRATION.md).
 
 ## Development status
 
-**Early-stage prototype.** Experimental and educational only. Never enter a seed phrase or private key into QVault. Use a separate test wallet and test tokens.
+**Early-stage prototype.** QMS Testnet native transfers are supported through the connected wallet; ERC-4337 and post-quantum user-account security remain research milestones. Experimental and educational only. Never enter a seed phrase or private key into QVault. Use a separate test wallet and test tokens.
 
 ---
 
