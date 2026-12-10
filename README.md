@@ -4,18 +4,18 @@
 
 QVault is an early-stage educational and integration prototype exploring wallet safety, QMS Testnet connectivity, and future post-quantum smart-account research.
 
-## Live Demo
+## Live demos
 
-https://irfanzaib174.github.io/qvault/
+- Main project: https://irfanzaib174.github.io/qvault/
+- Smart Account Lab: https://irfanzaib174.github.io/qvault/smart-account-lab.html
 
 ## Current capabilities
 
 - **QMS Testnet network setup** — Add QMS Testnet (Chain ID 19480) to an injected wallet.
-- **Read-only wallet connection** — Display the connected public address, network, and native balance.
-- **QMS explorer links** — Open the connected address on QMSScan.
-- **QMS transaction history** — Request public transaction records from the QMS Blockscout-compatible API.
-- **Wallet safety checklist and learning center** — Educational material about common wallet risks.
-- **Interactive knowledge quiz** — Test basic Web3 security knowledge.
+- **Read-only wallet connection** — Display public wallet information.
+- **QMS explorer links and transaction history** — Inspect public on-chain information.
+- **Wallet safety learning center and quiz** — Educational security content.
+- **Smart Account Lab** — Connect an injected test wallet, validate a target address and hex call data, and create a local educational UserOperation draft with missing infrastructure fields explicitly marked.
 
 ## QMS Testnet configuration
 
@@ -30,31 +30,33 @@ https://irfanzaib174.github.io/qvault/
 
 The public RPC is rate-limited and intended for development and testing. Testnet tokens have no monetary value. Do not send real assets to the testnet.
 
-## Technical scope and security limitations
+## Smart Account Lab status and limitations
 
-QVault currently connects to an injected EVM wallet for read-only information. It does **not** deploy or operate an ERC-4337 smart account, replace Ethereum transaction signatures, implement ML-DSA, audit contracts, or provide quantum-resistant wallet protection. The QMS protocol's hybrid ML-DSA-44 and Ed25519 finality mechanism is a network-level feature; it does not mean ordinary user wallet signatures are post-quantum.
+The Smart Account Lab is an educational client-side draft builder, **not** a deployed ERC-4337 account. It does not sign or submit UserOperations, deploy contracts, or connect to a bundler or EntryPoint. QMS EntryPoint and bundler support, deployment addresses, and paymaster availability must be independently verified before live integration.
 
-See the [QMS Testnet 2 integration plan](docs/QMS_TESTNET2_INTEGRATION.md) for the staged technical roadmap.
+QVault does **not** implement ML-DSA, replace ordinary Ethereum wallet signatures, audit contracts, or provide quantum-resistant wallet protection. The QMS protocol's hybrid ML-DSA-44 and Ed25519 finality mechanism is a network-level feature; it does not mean ordinary user wallet signatures are post-quantum.
 
-## Roadmap
+See the [QMS Testnet 2 integration plan](docs/QMS_TESTNET2_INTEGRATION.md).
 
-1. Validate QMS Testnet connectivity and explorer reads.
-2. Document account-abstraction and ERC-4337 compatibility requirements on QMS.
-3. Build a local/test-only smart-account prototype after confirming supported infrastructure.
-4. Research post-quantum signature schemes and clearly separate research experiments from production wallet security.
-5. Add tests, threat modeling, and reproducible deployment instructions.
+## Next engineering milestones
+
+1. Verify QMS RPC and explorer behavior with reproducible tests.
+2. Confirm QMS support for ERC-4337: canonical EntryPoint version/address, bundler RPC, supported account implementations, and paymaster options.
+3. Build and test a local-only smart-account contract prototype against a verified EntryPoint.
+4. Research post-quantum signature schemes and document threat models, key lifecycle, and migration assumptions.
+5. Add automated tests, security review, and deployment instructions before any live testnet submission.
 
 ## Technology
 
 - HTML, CSS, and JavaScript
-- Injected EVM wallet provider (MetaMask, Rabby, and compatible wallets)
+- Injected EVM wallet provider (Rabby, MetaMask, and compatible wallets)
 - QMS Testnet JSON-RPC
 - QMSScan / Blockscout-compatible public API
 - GitHub Pages
 
 ## Development status
 
-**Early-stage prototype.** Features are experimental and intended for education and testnet development only. Never enter a seed phrase or private key into QVault. Use a separate test wallet and test tokens.
+**Early-stage prototype.** Experimental and educational only. Never enter a seed phrase or private key into QVault. Use a separate test wallet and test tokens.
 
 ---
 
