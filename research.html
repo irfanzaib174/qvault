@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="QVault post-quantum smart-account research: threat model, hybrid validation architecture, and verifiable milestones for QMS.">
+<title>QVault — Post-Quantum Research</title>
+<style>
+:root{color-scheme:dark;--bg:#080b18;--panel:#121a30;--line:#2b3858;--text:#f4f7ff;--muted:#aab6d0;--cyan:#67e8f9;--violet:#b9a5ff;--green:#86efac;--amber:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#24204c,transparent 38rem),var(--bg);color:var(--text);font:16px/1.65 Inter,system-ui,sans-serif}.wrap{width:min(1080px,92%);margin:auto}header{border-bottom:1px solid var(--line);padding:18px 0}.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.brand{font-weight:900;font-size:1.25rem;color:var(--text);text-decoration:none}.brand span{color:var(--cyan)}a{color:var(--cyan)}main{padding:52px 0 80px}.eyebrow{color:var(--cyan);font-size:.76rem;letter-spacing:.16em;font-weight:850}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.08;letter-spacing:-.045em;margin:12px 0}h2{font-size:1.25rem;margin:0 0 12px}.lead{max-width:780px;color:var(--muted);font-size:1.08rem}.pill{border:1px solid #53617f;border-radius:99px;padding:5px 10px;color:var(--cyan);font-size:.78rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}.card{background:linear-gradient(145deg,#17213c,#101629);border:1px solid var(--line);border-radius:18px;padding:22px}.wide{grid-column:1/-1}.muted{color:var(--muted)}.status{display:inline-block;border-radius:99px;padding:4px 9px;font-size:.75rem;font-weight:800;background:#263653;color:var(--cyan)}.status.amber{background:#3a2e13;color:#f8d889}.status.green{background:#153323;color:#9ae6b4}.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}.node{border:1px solid #394969;background:#0b1224;border-radius:12px;padding:14px;min-height:112px}.node b{display:block;color:var(--cyan);margin-bottom:6px}.node small{color:var(--muted)}ul{padding-left:20px;color:var(--muted)}li{margin:7px 0}.table{width:100%;border-collapse:collapse;margin-top:10px}.table th,.table td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}.table th{color:var(--cyan);font-size:.85rem}.warning{border-left:3px solid var(--amber);background:#292313;color:#f8e6b2;border-radius:8px;padding:14px 16px;margin-top:18px}.footer{color:var(--muted);font-size:.85rem;margin-top:30px}@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.flow{grid-template-columns:1fr 1fr}.table{font-size:.88rem}}@media(max-width:420px){.flow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><a class="brand" href="./">Q<span>Vault</span></a><span class="pill">Post-Quantum Research</span><a href="./wallet.html">Wallet</a><a href="./smart-account-lab.html">Smart Account Lab</a><a href="./" style="margin-left:auto">Main project ↗</a></div></header>
+<main class="wrap">
+<div class="eyebrow">QMS BUILDER COHORT II · RESEARCH TRACK</div>
+<h1>Designing a safer<br><span style="color:var(--cyan)">smart-account future.</span></h1>
+<p class="lead">QVault is researching how post-quantum signature verification could be introduced into programmable wallet accounts on QMS. This page separates what the prototype does today from the architecture still requiring implementation and independent review.</p>
+<div class="warning"><strong>Honest status:</strong> QVault does not currently generate ML-DSA keys, verify ML-DSA signatures, deploy a smart account, or provide quantum-resistant protection. The current QMS wallet uses the connected wallet's ordinary EVM signing flow. This research page is a design proposal, not a cryptographic implementation.</div>
+<div class="grid">
+<section class="card">
+<div class="eyebrow">01 · CURRENT BUILD</div><h2>What works today</h2>
+<p><span class="status green">Prototype features</span></p>
+<ul><li>Rabby / injected-wallet connection and local disconnect.</li><li>QMS Testnet 2 network configuration and chain validation.</li><li>Native QMS test-token transfer through explicit wallet approval.</li><li>RPC health check, balance display, and QMSScan transaction links.</li><li>Educational ERC-4337 operation-draft builder.</li></ul>
+</section>
+<section class="card">
+<div class="eyebrow">02 · BLOCKED INTEGRATION</div><h2>What is not live yet</h2>
+<p><span class="status amber">Needs verified infrastructure</span></p>
+<ul><li>QMS-supported EntryPoint version and deployed address.</li><li>Compatible bundler endpoint and required RPC methods.</li><li>Audited smart-account implementation and deployment flow.</li><li>Paymaster availability and sponsorship policy.</li><li>ML-DSA key generation, on-chain verification, and hybrid account validation.</li></ul>
+</section>
+<section class="card wide">
+<div class="eyebrow">03 · PROPOSED ACCOUNT FLOW</div><h2>Hybrid validation architecture</h2>
+<p class="muted">A future account could require both a conventional signature and a post-quantum signature for sensitive authorization, with explicit recovery and key-rotation rules. The diagram describes a design target only.</p>
+<div class="flow">
+<div class="node"><b>1 · User intent</b><small>Operation request, chain ID, nonce, and replay protection.</small></div>
+<div class="node"><b>2 · Dual authorization</b><small>Classical wallet signature plus ML-DSA signature from a separately managed key.</small></div>
+<div class="node"><b>3 · Account validation</b><small>Smart-account policy checks both proofs, signer state, expiry, and rotation rules.</small></div>
+<div class="node"><b>4 · Execution</b><small>Verified account executes through a confirmed EntryPoint and bundler.</small></div>
+</div>
+</section>
+<section class="card">
+<div class="eyebrow">04 · THREAT MODEL</div><h2>Risks the design must address</h2>
+<ul><li>Harvest-now, decrypt-later and future quantum attacks against classical public-key signatures.</li><li>Compromised browser extensions, malicious websites, and deceptive signing prompts.</li><li>Replay across chains, accounts, nonces, and expired authorizations.</li><li>Loss, theft, or rollback of the post-quantum recovery key.</li><li>Large signatures, verification gas, calldata cost, and denial-of-service exposure.</li></ul>
+</section>
+<section class="card">
+<div class="eyebrow">05 · SECURITY PRINCIPLES</div><h2>Non-negotiable safeguards</h2>
+<ul><li>Never request or store a seed phrase or private key.</li><li>Keep secret-key operations in a reviewed signer or hardware-backed boundary.</li><li>Domain-separate signatures by chain, account, nonce, and purpose.</li><li>Support key rotation, emergency recovery, and clear downgrade prevention.</li><li>Do not claim quantum resistance before independent cryptographic review.</li></ul>
+</section>
+<section class="card wide">
+<div class="eyebrow">06 · DELIVERY ROADMAP</div><h2>Evidence-led milestones</h2>
+<table class="table"><thead><tr><th>Milestone</th><th>Deliverable</th><th>Status</th></tr></thead><tbody>
+<tr><td>QMS wallet MVP</td><td>Connect, network checks, native test transfer, explorer evidence, and manual acceptance testing.</td><td><span class="status green">In prototype</span></td></tr>
+<tr><td>ERC-4337 feasibility</td><td>Confirm EntryPoint, bundler, account implementation, and paymaster support with QMS engineers.</td><td><span class="status amber">Blocked on verification</span></td></tr>
+<tr><td>Local account prototype</td><td>Deploy and test against a verified local ERC-4337 stack before any QMS rollout.</td><td><span class="status">Planned</span></td></tr>
+<tr><td>Post-quantum validation</td><td>Implement standardized ML-DSA verification, hybrid policy, rotation, and reproducible tests.</td><td><span class="status">Research</span></td></tr>
+<tr><td>Independent review</td><td>Cryptographic review, threat-model review, gas analysis, and public test evidence.</td><td><span class="status">Required before claims</span></td></tr>
+</tbody></table>
+</section>
+<section class="card wide">
+<div class="eyebrow">07 · REFERENCES</div><h2>Protocol and standards references</h2>
+<ul><li><a href="https://docs.qms.finance/for-developers/network-and-rpc/" target="_blank" rel="noopener">QMS Network and RPC documentation</a></li><li><a href="https://docs.qms.finance/for-developers/tools-and-wallets/" target="_blank" rel="noopener">QMS tools and wallet documentation</a></li><li><a href="https://qms.finance/news/welcome-to-qms-testnet-2" target="_blank" rel="noopener">QMS Testnet 2 announcement</a></li><li><a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener">NIST FIPS 204 — Module-Lattice-Based Digital Signature Standard (ML-DSA)</a></li><li><a href="https://eips.ethereum.org/EIPS/eip-4337" target="_blank" rel="noopener">ERC-4337 specification</a></li></ul>
+</section>
+</div>
+<p class="footer">QVault is experimental software for testnet research. It is not audited, not production-ready, and must not be used to protect valuable assets.</p>
+</main>
+</body></html>
