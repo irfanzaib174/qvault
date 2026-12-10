@@ -5,5 +5,8 @@
   "description": "QMS Testnet wallet and post-quantum smart-account research prototype",
   "scripts": {
     "test": "node --test"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.8.0"
   }
 }
