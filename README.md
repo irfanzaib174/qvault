@@ -1,30 +1,38 @@
 # QVault
 
-**Exploring Post-Quantum Wallet Security for the QMS Ecosystem**
+**QMS Testnet wallet prototype and post-quantum smart-account research**
 
-QVault is an early-stage educational and integration prototype exploring wallet safety, QMS Testnet connectivity, and future post-quantum smart-account research.
+QVault is an early-stage educational prototype exploring safer wallet interactions on QMS Testnet and future post-quantum smart-account authorization. It clearly separates working features from research demonstrations and infrastructure that still needs verification.
 
 ## Live demos
-
 - Main project: https://irfanzaib174.github.io/qvault/
-- Wallet prototype: https://irfanzaib174.github.io/qvault/wallet.html
+- Wallet: https://irfanzaib174.github.io/qvault/wallet.html
 - Smart Account Lab: https://irfanzaib174.github.io/qvault/smart-account-lab.html
-- Post-Quantum Research: https://irfanzaib174.github.io/qvault/research.html
 - Hybrid Signature Lab: https://irfanzaib174.github.io/qvault/hybrid-signature-lab.html
+- Research: https://irfanzaib174.github.io/qvault/research.html
+- Source: https://github.com/irfanzaib174/qvault
 
-The Hybrid Signature Lab is an experimental, browser-only FIPS 204 ML-DSA-44 proof of concept. It does not protect on-chain wallet transfers or deploy a quantum-resistant account.
+## Latest verified demo result
+A manual Rabby test on QMS Testnet (Chain ID 19480) completed:
+- Temporary FIPS 204 ML-DSA-44 keypair generated in browser memory.
+- ML-DSA signature verified locally against the original QMS-scoped challenge.
+- Rabby approved an EVM personal_sign request for the same challenge.
+- Tamper test passed: original message accepted; modified message rejected.
+- No blockchain transaction was sent.
+
+Important boundary: the demo records the 65-byte EVM wallet response but does not recover or independently verify the EVM signer. The ML-DSA proof is local/off-chain and does not authorize wallet transfers.
 
 ## Current capabilities
-
-- **QMS Testnet network setup** — Add QMS Testnet (Chain ID 19480) to an injected wallet.
-- **Wallet prototype** — Connect an injected wallet, read its public address and native balance, check QMS RPC availability, and send native QMS test tokens on QMS Testnet after explicit wallet approval.
-- **QMS explorer links** — Open the connected account and submitted native-transfer transactions on QMSScan.
-- **QWAP handoff** — Open the QMS Testnet DEX separately; QVault does not execute swaps internally.
-- **Wallet safety learning center and quiz** — Educational security content.
-- **Smart Account Lab** — Connect an injected test wallet, validate a target address and hex call data, and create a local educational UserOperation draft with missing infrastructure fields explicitly marked.
+- QMS Testnet setup, chain switching, and RPC health check.
+- Injected-wallet connection, public address and native balance display.
+- QMS-Testnet-only native QMS transfer flow with explicit wallet approval.
+- QMSScan account and transaction links.
+- External QWAP handoff; swaps are not executed inside QVault.
+- Wallet safety learning center and quiz.
+- Smart Account Lab: EIP-6963 wallet discovery and a chain-gated local UserOperation-style draft builder. No operation submission or contract deployment.
+- Hybrid Signature Lab: browser-only ML-DSA-44 key generation, signing, local verification, and tamper rejection.
 
 ## QMS Testnet configuration
-
 | Setting | Value |
 | --- | --- |
 | Network | QMS Testnet |
@@ -34,36 +42,34 @@ The Hybrid Signature Lab is an experimental, browser-only FIPS 204 ML-DSA-44 pro
 | Explorer | https://testnet.qmsscan.io |
 | Faucet | https://faucet.testnet.qms.finance |
 
-The public RPC is rate-limited and intended for development and testing. Testnet tokens have no monetary value. Do not send real assets to the testnet.
+Testnet tokens have no monetary value. Use a separate test wallet; never send real assets to a testnet.
 
-## Smart Account Lab status and limitations
+## Security boundaries and limitations
+QMS's network-level post-quantum finality is separate from user-account signatures. QMS Testnet user accounts currently use standard Ethereum signatures. QVault does not provide quantum-resistant wallet transfers.
 
-The Smart Account Lab is an educational client-side draft builder, **not** a deployed ERC-4337 account. It does not sign or submit UserOperations, deploy contracts, or connect to a bundler or EntryPoint. QMS EntryPoint and bundler support, deployment addresses, and paymaster availability must be independently verified before live integration.
+The Smart Account Lab is an educational local draft builder, not a deployed ERC-4337 account. A supported QMS EntryPoint, bundler, paymaster, and account implementation must be independently confirmed before integration.
 
-QVault does **not** implement ML-DSA, replace ordinary Ethereum wallet signatures, audit contracts, or provide quantum-resistant wallet protection. The QMS protocol's hybrid ML-DSA-44 and Ed25519 finality mechanism is a network-level feature; it does not mean ordinary user wallet signatures are post-quantum.
+No on-chain ML-DSA verification, ML-DSA-enabled smart account, secure persistent PQ key storage, independent EVM signer recovery in the demo, or independent security audit is provided. Swap/Buy are previews or external handoffs, not an integrated router. Browser-only secret-key handling is experimental, not production key management.
 
-See the [QMS Testnet 2 integration plan](docs/QMS_TESTNET2_INTEGRATION.md) and the [verified build status and technical plan](docs/BUILD_STATUS_AND_PLAN.md).
+## Automated tests
+Run with Node.js:
+```bash
+npm install
+npm test
+```
+GitHub Actions runs the tests, including ML-DSA-44 key generation, signing, verification, and tamper rejection.
 
-## Next engineering milestones
+## Project documents
+- [QMS Builder Cohort II project brief](docs/COHORT_II_SUBMISSION.md)
+- [Build status and technical plan](docs/BUILD_STATUS_AND_PLAN.md)
+- [QMS Testnet 2 integration plan](docs/QMS_TESTNET2_INTEGRATION.md)
 
-1. Verify QMS RPC and explorer behavior with reproducible tests.
-2. Confirm QMS support for ERC-4337: canonical EntryPoint version/address, bundler RPC, supported account implementations, and paymaster options.
-3. Build and test a local-only smart-account contract prototype against a verified EntryPoint.
-4. Research post-quantum signature schemes and document threat models, key lifecycle, and migration assumptions.
-5. Add automated tests, security review, and deployment instructions before any live testnet submission.
-
-## Technology
-
-- HTML, CSS, and JavaScript
-- Injected EVM wallet provider (Rabby, MetaMask, and compatible wallets)
-- QMS Testnet JSON-RPC
-- QMSScan / Blockscout-compatible public API
-- GitHub Pages
-
-## Development status
-
-**Early-stage prototype.** QMS Testnet native transfers are supported through the connected wallet; ERC-4337 and post-quantum user-account security remain research milestones. Experimental and educational only. Never enter a seed phrase or private key into QVault. Use a separate test wallet and test tokens.
-
----
+## Safe development rules
+- Never enter a seed phrase or private key into QVault.
+- Never store signing secrets in browser storage.
+- Keep transaction approvals inside the connected wallet.
+- Never enable mainnet sends from this prototype.
+- Never guess contract addresses, bundler URLs, or paymaster endpoints.
+- Treat all QMS Testnet tokens as valueless test assets.
 
 Built by Irfan Zaib.
