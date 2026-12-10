@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="QVault Smart Account Lab — an educational ERC-4337 UserOperation builder for QMS Testnet.">
+<title>QVault — Smart Account Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#080b18;--panel:#121a30;--line:#2b3858;--text:#f4f7ff;--muted:#aab6d0;--cyan:#67e8f9;--violet:#b9a5ff;--green:#86efac;--amber:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#24204c,transparent 38rem),var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,sans-serif}.wrap{width:min(1050px,92%);margin:auto}header{border-bottom:1px solid var(--line);padding:18px 0}.brand{font-size:1.3rem;font-weight:850}.brand span{color:var(--cyan)}a{color:var(--cyan)}main{padding:48px 0 80px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1;margin:.4rem 0 1rem;letter-spacing:-.04em}.muted{color:var(--muted)}.eyebrow{color:var(--cyan);font-size:.78rem;letter-spacing:.14em;font-weight:800}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}.card{background:linear-gradient(145deg,#17213c,#101629);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}.wide{grid-column:1/-1}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.btn{border:1px solid #526184;border-radius:10px;background:#202b49;color:var(--text);padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(100deg,#b9a5ff,#67e8f9);color:#08101e;border:0}.btn:disabled{opacity:.5;cursor:not-allowed}label{display:block;font-size:.88rem;color:var(--muted);margin:14px 0 6px}input,textarea,select{width:100%;border:1px solid #394969;border-radius:9px;background:#090f20;color:var(--text);padding:11px;font:inherit}textarea{min-height:95px;resize:vertical}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1d;border:1px solid var(--line);padding:16px;border-radius:12px;color:#d9e8ff;min-height:140px}.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#263653;color:var(--cyan);font-size:.78rem}.warning{border-left:3px solid var(--amber);padding:10px 14px;background:#292313;color:#f8e6b2;border-radius:8px}.good{color:var(--green)}.step{padding:12px 0;border-bottom:1px solid var(--line)}.step:last-child{border:0}.small{font-size:.85rem}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}@media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><a class="brand" href="./">Q<span>Vault</span></a><span class="pill">Smart Account Lab · Experimental</span><a href="./" style="margin-left:auto">← Main project</a></div></header>
+<main class="wrap">
+<div class="eyebrow">ERC-4337 • QMS TESTNET 2 • LEARNING PROTOTYPE</div>
+<h1>Smart Account<br><span style="color:var(--cyan)">Operation Lab.</span></h1>
+<p class="muted">Explore the ERC-4337 UserOperation lifecycle, connect a test wallet, and prepare a transparent operation draft. This lab does not deploy a smart account or submit transactions.</p>
+<div class="warning"><strong>Research status:</strong> No QMS-supported EntryPoint or bundler endpoint has been verified in this prototype. The JSON below is an educational draft, not a valid signed UserOperation. Never paste a seed phrase or private key.</div>
+<div class="grid">
+<section class="card">
+<h2>1. Wallet connection</h2>
+<p class="muted small">Connect an injected wallet such as Rabby or MetaMask. Only the public address and chain ID are read.</p>
+<div class="row"><button class="btn primary" id="connect">Connect wallet</button><span id="walletStatus" class="pill">Not connected</span></div>
+<label>Connected address</label><input id="address" readonly placeholder="No wallet connected">
+<label>Detected chain ID</label><input id="chain" readonly placeholder="—">
+<div class="actions"><button class="btn" id="switch" disabled>Switch to QMS Testnet</button><button class="btn" id="copyAddress" disabled>Copy address</button></div>
+<p class="small muted">QMS Testnet ID: 19480 · RPC: https://rpc.testnet.qms.finance</p>
+</section>
+<section class="card">
+<h2>2. Operation draft</h2>
+<label>Target contract address (testnet only)</label><input id="target" placeholder="0x…">
+<label>Call data (hex)</label><textarea id="calldata" placeholder="0x"></textarea>
+<label>Value (wei)</label><input id="value" inputmode="numeric" value="0">
+<div class="actions"><button class="btn primary" id="build">Build draft</button><button class="btn" id="clear">Clear</button></div>
+<p id="draftStatus" class="small muted" aria-live="polite">Draft not generated.</p>
+</section>
+<section class="card wide">
+<h2>3. UserOperation preview</h2>
+<p class="muted small">Fields follow the general ERC-4337 operation concept. Sender, nonce, initCode, gas limits, fees, paymaster data and signature require a real account implementation and verified infrastructure.</p>
+<pre id="output" aria-live="polite">{
+  "status": "not_built",
+  "note": "Connect a wallet and build an educational draft."
+}</pre>
+<div class="actions"><button class="btn" id="copyJson" disabled>Copy JSON draft</button></div>
+</section>
+<section class="card wide">
+<h2>4. ERC-4337 lifecycle</h2>
+<div class="step"><strong>01 · Smart account</strong><div class="muted small">A contract account defines validation and execution rules.</div></div>
+<div class="step"><strong>02 · UserOperation</strong><div class="muted small">The client prepares an operation request; it is not an ordinary Ethereum transaction.</div></div>
+<div class="step"><strong>03 · Bundler</strong><div class="muted small">A bundler validates and submits operations through a supported EntryPoint.</div></div>
+<div class="step"><strong>04 · EntryPoint</strong><div class="muted small">The canonical EntryPoint contract validates and executes the operation batch.</div></div>
+<div class="step"><strong>05 · Receipts and monitoring</strong><div class="muted small">The client checks operation status and underlying transaction receipts.</div></div>
+<p class="small muted">QVault has not yet verified QMS deployment addresses, bundler availability, paymaster support, or an audited account implementation. These are integration prerequisites before live submission.</p>
+</section>
+</div>
+</main>
+<script>
+const QMS_CHAIN_ID=19480, QMS_HEX='0x4c18', QMS_RPC='https://rpc.testnet.qms.finance';
+let provider=null, account=null, lastDraft=null;
+const $=id=>document.getElementById(id);
+function setWallet(){ $('address').value=account||''; $('chain').value=provider?String(parseInt(provider.chainId,16)):'—'; $('walletStatus').textContent=account?'Wallet connected':'Not connected'; $('switch').disabled=!provider; $('copyAddress').disabled=!account; }
+async function connect(){if(!window.ethereum){$('walletStatus').textContent='No injected wallet found';return}try{const accounts=await window.ethereum.request({method:'eth_requestAccounts'});provider=window.ethereum;account=accounts[0]||null;const chain=await provider.request({method:'eth_chainId'});provider.chainId=chain;setWallet();provider.on?.('accountsChanged',a=>{account=a[0]||null;setWallet()});provider.on?.('chainChanged',c=>{provider.chainId=c;setWallet()});}catch(e){$('walletStatus').textContent=e.message||'Connection cancelled'}}
+$('connect').addEventListener('click',connect);
+$('switch').addEventListener('click',async()=>{try{await provider.request({method:'wallet_switchEthereumChain',params:[{chainId:QMS_HEX}]})}catch(e){if(e.code===4902){try{await provider.request({method:'wallet_addEthereumChain',params:[{chainId:QMS_HEX,chainName:'QMS Testnet',nativeCurrency:{name:'QMS',symbol:'QMS',decimals:18},rpcUrls:[QMS_RPC],blockExplorerUrls:['https://testnet.qmsscan.io']}]})}catch(addError){$('walletStatus').textContent=addError.message}}else $('walletStatus').textContent=e.message}});
+$('copyAddress').addEventListener('click',()=>navigator.clipboard?.writeText(account));
+$('build').addEventListener('click',()=>{const target=$('target').value.trim(),data=$('calldata').value.trim()||'0x',value=$('value').value.trim();if(!account){$('draftStatus').textContent='Connect a wallet first.';return}if(!/^0x[0-9a-fA-F]{40}$/.test(target)){$('draftStatus').textContent='Enter a valid 20-byte target address.';return}if(!/^0x([0-9a-fA-F]{2})*$/.test(data)){$('draftStatus').textContent='Call data must be even-length hex beginning with 0x.';return}if(!/^[0-9]+$/.test(value)){$('draftStatus').textContent='Value must be a non-negative integer in wei.';return}lastDraft={status:'educational_draft_only',chainId:QMS_CHAIN_ID,connectedEOA:account,call:{to:target,data,value},userOperationFields:{sender:'NOT_AVAILABLE — smart account not deployed',nonce:'NOT_AVAILABLE',initCode:'NOT_AVAILABLE',callData:'NOT_ENCODED — account-specific encoding required',callGasLimit:'NOT_ESTIMATED',verificationGasLimit:'NOT_ESTIMATED',preVerificationGas:'NOT_ESTIMATED',maxFeePerGas:'NOT_ESTIMATED',maxPriorityFeePerGas:'NOT_ESTIMATED',paymasterAndData:'0x',signature:'0x'},submissionEnabled:false,reason:'No verified QMS EntryPoint, bundler, or deployed QVault account is configured.'};$('output').textContent=JSON.stringify(lastDraft,null,2);$('copyJson').disabled=false;$('draftStatus').textContent='Draft created locally. Nothing was signed or sent.'});
+$('copyJson').addEventListener('click',()=>{if(lastDraft)navigator.clipboard?.writeText(JSON.stringify(lastDraft,null,2))});
+$('clear').addEventListener('click',()=>{$('target').value='';$('calldata').value='';$('value').value='0';lastDraft=null;$('output').textContent='Draft cleared.';$('copyJson').disabled=true;$('draftStatus').textContent='Draft not generated.'});
+</script>
+</body></html>
