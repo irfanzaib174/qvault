@@ -15,7 +15,7 @@
 <div class="eyebrow">QMS BUILDER COHORT II · RESEARCH TRACK</div>
 <h1>Designing a safer<br><span style="color:var(--cyan)">smart-account future.</span></h1>
 <p class="lead">QVault is researching how post-quantum signature verification could be introduced into programmable wallet accounts on QMS. This page separates what the prototype does today from the architecture still requiring implementation and independent review.</p>
-<div class="warning"><strong>Honest status:</strong> QVault does not currently generate ML-DSA keys, verify ML-DSA signatures, deploy a smart account, or provide quantum-resistant protection. The current QMS wallet uses the connected wallet's ordinary EVM signing flow. This research page is a design proposal, not a cryptographic implementation.</div>
+<div class="warning"><strong>Honest status:</strong> QVault now includes an experimental browser-only ML-DSA-44 key-generation, signing, and verification demo, plus an EVM personal_sign challenge. These proofs are not integrated into wallet transfers or on-chain account validation. QVault has not deployed a smart account and does not provide quantum-resistant transaction protection. The QMS wallet still uses ordinary EVM signatures. The demo is a research proof of concept, not a production wallet or audited cryptographic system.</div>
 <div class="grid">
 <section class="card">
 <div class="eyebrow">01 · CURRENT BUILD</div><h2>What works today</h2>
@@ -25,7 +25,7 @@
 <section class="card">
 <div class="eyebrow">02 · BLOCKED INTEGRATION</div><h2>What is not live yet</h2>
 <p><span class="status amber">Needs verified infrastructure</span></p>
-<ul><li>QMS-supported EntryPoint version and deployed address.</li><li>Compatible bundler endpoint and required RPC methods.</li><li>Audited smart-account implementation and deployment flow.</li><li>Paymaster availability and sponsorship policy.</li><li>ML-DSA key generation, on-chain verification, and hybrid account validation.</li></ul>
+<ul><li>QMS-supported EntryPoint version and deployed address.</li><li>Compatible bundler endpoint and required RPC methods.</li><li>Audited smart-account implementation and deployment flow.</li><li>Paymaster availability and sponsorship policy.</li><li>ML-DSA key management, on-chain verification, and hybrid account validation integrated with a deployed smart account.</li></ul>
 </section>
 <section class="card wide">
 <div class="eyebrow">03 · PROPOSED ACCOUNT FLOW</div><h2>Hybrid validation architecture</h2>
@@ -51,7 +51,8 @@
 <tr><td>QMS wallet MVP</td><td>Connect, network checks, native test transfer, explorer evidence, and manual acceptance testing.</td><td><span class="status green">In prototype</span></td></tr>
 <tr><td>ERC-4337 feasibility</td><td>Confirm EntryPoint, bundler, account implementation, and paymaster support with QMS engineers.</td><td><span class="status amber">Blocked on verification</span></td></tr>
 <tr><td>Local account prototype</td><td>Deploy and test against a verified local ERC-4337 stack before any QMS rollout.</td><td><span class="status">Planned</span></td></tr>
-<tr><td>Post-quantum validation</td><td>Implement standardized ML-DSA verification, hybrid policy, rotation, and reproducible tests.</td><td><span class="status">Research</span></td></tr>
+<tr><td>Browser ML-DSA-44 proof</td><td>Temporary in-memory key generation, EVM personal-sign challenge, ML-DSA signing, local verification, and tamper rejection.</td><td><span class="status green">Prototype added</span></td></tr>
+<tr><td>On-chain post-quantum account</td><td>Integrate ML-DSA into a deployed smart account with verified QMS infrastructure, key rotation, and independent review.</td><td><span class="status amber">Not implemented</span></td></tr>
 <tr><td>Independent review</td><td>Cryptographic review, threat-model review, gas analysis, and public test evidence.</td><td><span class="status">Required before claims</span></td></tr>
 </tbody></table>
 </section>
