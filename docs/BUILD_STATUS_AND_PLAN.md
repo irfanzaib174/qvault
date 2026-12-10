@@ -2,6 +2,14 @@
 
 Last reviewed: 10 December 2026
 
+## Latest implementation update
+
+- Wallet native-send flow now uses the same selected injected provider as the wallet connection, rather than falling back to a different global provider.
+- Wallet disconnect clears the page's connected-account display and removes its provider event listeners. It does not revoke the extension's site permission.
+- Smart Account Lab now supports EIP-6963 wallet discovery, local disconnect, account/network change events, and blocks draft creation unless Chain ID 19480 is active.
+- Added a Post-Quantum Research page describing the proposed hybrid account-validation architecture, threat model, and evidence-based roadmap. It is explicitly a design proposal, not a working ML-DSA implementation.
+- Added Node.js smoke tests and a GitHub Actions workflow. Browser-wallet acceptance checks still require manual testing with a dedicated test wallet.
+
 ## Project goal
 
 QVault is an early-stage QMS ecosystem wallet and smart-account research prototype. It is not a production wallet and must not be described as quantum-resistant today.
@@ -75,6 +83,8 @@ Research milestones:
 ## Known limitations
 
 - No ERC-4337 deployment, EntryPoint integration, bundler, or paymaster.
+- No ML-DSA key generation, signing, or verification in the browser or smart account.
+- QVault's disconnect button disconnects the page's local provider session only; wallet-extension site permissions must be managed in the extension.
 - No post-quantum user-wallet signatures or quantum-resistant protection.
 - Swap and Buy are visual previews only; no router or aggregator is integrated.
 - Token prices depend on a third-party CoinGecko API and may be unavailable or rate-limited.
