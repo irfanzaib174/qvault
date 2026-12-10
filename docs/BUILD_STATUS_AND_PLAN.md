@@ -7,7 +7,10 @@ Last reviewed: 10 December 2026
 - Wallet native-send flow now uses the same selected injected provider as the wallet connection, rather than falling back to a different global provider.
 - Wallet disconnect clears the page's connected-account display and removes its provider event listeners. It does not revoke the extension's site permission.
 - Smart Account Lab now supports EIP-6963 wallet discovery, local disconnect, account/network change events, and blocks draft creation unless Chain ID 19480 is active.
-- Added a Post-Quantum Research page describing the proposed hybrid account-validation architecture, threat model, and evidence-based roadmap. It is explicitly a design proposal, not a working ML-DSA implementation.
+- Added a browser-only ML-DSA-44 proof of concept using the pinned @noble/post-quantum 0.8.0 package: temporary key generation, a QMS-scoped challenge, ML-DSA signing and local verification, EVM personal_sign approval, and tamper rejection. This is not connected to wallet transfers or on-chain account validation.
+- Added the Hybrid Signature Lab to the main page and research navigation. Secret keys are held in page memory only and are not exported or persisted.
+- CI now installs the pinned ML-DSA library and runs real keygen/sign/verify/tamper tests in Node.js, in addition to static wallet and research smoke tests.
+- QMS EVM Compatibility documentation explicitly says accounts use standard Ethereum signatures and there is no way to upgrade an account to post-quantum signatures on QMS Testnet today. Therefore the demo cannot be represented as quantum-resistant QMS account security.
 - Added Node.js smoke tests and a GitHub Actions workflow. Browser-wallet acceptance checks still require manual testing with a dedicated test wallet.
 
 ## Project goal
@@ -56,7 +59,7 @@ The Smart Account Lab therefore remains a local educational draft builder. It in
 
 ## Post-quantum security status
 
-QMS's post-quantum finality mechanism protects the network's finality process. It does not change the signature algorithm used by an ordinary EVM wallet transaction. QVault currently has no ML-DSA key generation, secure key storage, account validation module, hybrid user signature flow, or quantum-resistant smart-account contract. Do not market the current prototype as quantum-resistant.
+QMS's post-quantum finality mechanism protects the network's finality process. It does not change the signature algorithm used by an ordinary EVM wallet transaction. QVault now has a browser-only ML-DSA-44 demonstration and EVM personal-sign challenge. It does not have an ML-DSA-enabled smart account, on-chain signature verification, secure persistent PQ key storage, or a hybrid authorization policy controlling wallet transactions. Do not market the current prototype as quantum-resistant.
 
 Research milestones:
 1. Define a threat model and document what is and is not protected.
@@ -83,7 +86,7 @@ Research milestones:
 ## Known limitations
 
 - No ERC-4337 deployment, EntryPoint integration, bundler, or paymaster.
-- No ML-DSA key generation, signing, or verification in the browser or smart account.
+- No ML-DSA-enabled smart account, on-chain ML-DSA verification, or post-quantum signature protection for wallet transactions.
 - QVault's disconnect button disconnects the page's local provider session only; wallet-extension site permissions must be managed in the extension.
 - No post-quantum user-wallet signatures or quantum-resistant protection.
 - Swap and Buy are visual previews only; no router or aggregator is integrated.
