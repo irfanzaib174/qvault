@@ -27,7 +27,7 @@
 <section class="tile swap"><div class="eyebrow">EXCHANGE PREVIEW</div><label>PAY</label><div class="swapBox"><strong>0.024</strong><span>◉ BTC ▾</span></div><div class="swapArrow">↕</div><label>RECEIVE</label><div class="swapBox"><strong>0.00</strong><span>◆ ETH ▾</span></div><p class="tiny" style="margin-top:13px">Swap preview only · No real trade or quote is submitted.</p></section>
 <section class="tile success"><div><div class="check">✓</div><small>ACCOUNT SECURITY</small><strong>You're in control.</strong><small>Never share your recovery phrase.</small></div></section>
 <section class="tile tabs"><span class="active"><b>▦</b>Main</span><span><b>▥</b>Stats</span><span><b>▤</b>Orders</span><span><b>♙</b>Profile</span></section>
-<section class="tile pad stats"><div class="eyebrow">ACCOUNT OVERVIEW</div><div class="statrow"><small>Connection</small><b id="connection">Offline</b></div><div class="statrow"><small>Native balance</small><b id="native">—</b></div><div class="statrow"><small>Security</small><b class="purpleText">Self-custody</b></div></section>
+<section class="tile pad stats"><div class="eyebrow">ACCOUNT OVERVIEW</div><div class="statrow"><small>Connection</small><b id="connection">Offline</b></div><div class="statrow"><small>Native balance</small><b id="native">—</b></div><div class="statrow"><small>Security</small><b class="purpleText">Self-custody</b></div><div class="statrow"><small>QMS RPC check</small><b id="rpcHealth">Checking…</b></div></section>
 </div>
 <div id="sendModal" role="dialog" aria-modal="true" aria-labelledby="sendTitle"><div class="sendPanel">
 <h2 id="sendTitle">Send QMS test tokens</h2>
@@ -70,6 +70,7 @@ $("sendConfirm").addEventListener("click",async()=>{
  }catch(e){status.textContent=e.message||"Transaction was not submitted."}
 });
 $("addQms").addEventListener("click",async()=>{if(!window.ethereum){$("activityTitle").textContent="Install Rabby or MetaMask first";return}try{await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x4c18",chainName:"QMS Testnet",nativeCurrency:{name:"QMS",symbol:"QMS",decimals:18},rpcUrls:["https://rpc.testnet.qms.finance"],blockExplorerUrls:["https://testnet.qmsscan.io"]}]});await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x4c18"}]});const a=await window.ethereum.request({method:"eth_accounts"});if(a.length){wallet=window.ethereum;await renderWallet(a[0])}}catch(e){$("activityTitle").textContent="Network request cancelled"}});
-loadPrices();setInterval(loadPrices,60000);
+async function checkQmsRpc(){const el=$("rpcHealth");try{const res=await fetch("https://rpc.testnet.qms.finance",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_chainId",params:[]}),cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);const data=await res.json();if(data.result!=="0x4c18")throw Error("Unexpected chain");el.textContent="Online · 19480";el.style.color="#91d6aa"}catch(e){el.textContent="Unavailable";el.style.color="#e6a0a0"}}
+loadPrices();checkQmsRpc();setInterval(loadPrices,60000);setInterval(checkQmsRpc,120000);
 })();
 </script></body></html>
