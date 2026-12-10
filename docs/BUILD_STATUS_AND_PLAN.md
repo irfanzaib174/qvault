@@ -89,3 +89,30 @@ Research milestones:
 - Never enable mainnet sends from this prototype.
 - Never hardcode guessed contract addresses, bundler URLs, or paymaster endpoints.
 - Treat all QMS Testnet tokens as valueless test assets.
+
+## 90-day execution plan for the Builder Program
+
+### Days 1–30: ship a verifiable QMS wallet prototype
+- Validate wallet connection, chain switching, RPC health, native balance reads, and QMS Testnet-only native transfers.
+- Capture reproducible test evidence: wallet/network screenshots, transaction hashes, and a short demo recording.
+- Recruit a small number of voluntary testers; report only actual usage and feedback, never estimated or fabricated users.
+- Fix issues found in desktop and mobile testing.
+
+### Days 31–60: smart-account integration discovery and prototype
+- Ask QMS engineers to confirm the supported EntryPoint version/address, bundler RPC, account implementations, and paymaster options.
+- If supported infrastructure is confirmed, implement an ERC-4337 account on a disposable test wallet and test the full UserOperation lifecycle.
+- If it is not yet available on QMS Testnet, build and test the account flow against a local ERC-4337 development stack, while keeping QMS deployment explicitly blocked.
+- Publish contract source, tests, deployment scripts, and known limitations.
+
+### Days 61–90: post-quantum account research
+- Publish a threat model and compare standardized post-quantum signature approaches for smart-account validation.
+- Prototype a hybrid validation design in an isolated test environment; do not claim it is quantum-safe before independent cryptographic review.
+- Document key rotation, recovery, compatibility, signature-size, gas-cost, and migration trade-offs.
+- Share progress, test evidence, and next milestones with QMS builders.
+
+### Evidence to collect
+- Public source-code commits and tagged releases.
+- QMS Testnet transaction hashes and contract addresses only after successful deployment.
+- Demo video and screenshots.
+- Reproducible test output and bug fixes.
+- Voluntary tester feedback and real usage metrics, if any.
