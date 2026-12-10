@@ -61,7 +61,7 @@ $("sendConfirm").addEventListener("click",async()=>{
   const chain=await window.ethereum.request({method:"eth_chainId"});
   if(chain!=="0x4c18")throw Error("Safety check: switch your wallet to QMS Testnet (Chain ID 19480).");
   if(!/^0x[a-fA-F0-9]{40}$/.test(to))throw Error("Enter a valid 0x recipient address.");
-  if(!/^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,18})?$/.test(amount)||Number(amount)<=0)throw Error("Enter a positive QMS amount with up to 18 decimals.");
+  if(!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,18})?$/.test(amount)||Number(amount)<=0)throw Error("Enter a positive QMS amount with up to 18 decimals.");
   const [whole,frac=""]=amount.split(".");
   const wei=(BigInt(whole)*10n**18n+BigInt((frac+"0".repeat(18)).slice(0,18))).toString(16);
   status.textContent="Requesting wallet confirmation…";
