@@ -9,12 +9,14 @@ QVault is an early-stage educational and integration prototype exploring wallet 
 - Main project: https://irfanzaib174.github.io/qvault/
 - Wallet prototype: https://irfanzaib174.github.io/qvault/wallet.html
 - Smart Account Lab: https://irfanzaib174.github.io/qvault/smart-account-lab.html
+- Post-Quantum Research: https://irfanzaib174.github.io/qvault/research.html
 
 ## Current capabilities
 
 - **QMS Testnet network setup** — Add QMS Testnet (Chain ID 19480) to an injected wallet.
 - **Wallet prototype** — Connect an injected wallet, read its public address and native balance, check QMS RPC availability, and send native QMS test tokens on QMS Testnet after explicit wallet approval.
-- **QMS explorer links and transaction history** — Inspect public on-chain information.
+- **QMS explorer links** — Open the connected account and submitted native-transfer transactions on QMSScan.
+- **QWAP handoff** — Open the QMS Testnet DEX separately; QVault does not execute swaps internally.
 - **Wallet safety learning center and quiz** — Educational security content.
 - **Smart Account Lab** — Connect an injected test wallet, validate a target address and hex call data, and create a local educational UserOperation draft with missing infrastructure fields explicitly marked.
 
