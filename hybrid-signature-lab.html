@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="QVault browser-based FIPS 204 ML-DSA-44 and EVM wallet dual-signature research demo.">
+<title>QVault — Hybrid Signature Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#080b18;--panel:#121a30;--line:#2b3858;--text:#f4f7ff;--muted:#aab6d0;--cyan:#67e8f9;--violet:#b9a5ff;--green:#86efac;--amber:#fbbf24;--red:#fca5a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#24204c,transparent 38rem),var(--bg);color:var(--text);font:16px/1.65 Inter,system-ui,sans-serif}.wrap{width:min(1000px,92%);margin:auto}header{border-bottom:1px solid var(--line);padding:18px 0}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.brand{font-weight:900;font-size:1.25rem;color:var(--text);text-decoration:none}.brand span{color:var(--cyan)}a{color:var(--cyan)}main{padding:46px 0 80px}.eyebrow{color:var(--cyan);font-size:.76rem;letter-spacing:.16em;font-weight:850}h1{font-size:clamp(2.1rem,6vw,3.7rem);line-height:1.08;letter-spacing:-.045em;margin:12px 0}h2{font-size:1.2rem;margin:0 0 10px}.lead,.muted{color:var(--muted)}.lead{max-width:800px;font-size:1.08rem}.pill{border:1px solid #53617f;border-radius:99px;padding:5px 10px;color:var(--cyan);font-size:.78rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px}.card{background:linear-gradient(145deg,#17213c,#101629);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}.wide{grid-column:1/-1}.btn{border:1px solid #526184;border-radius:10px;background:#202b49;color:var(--text);padding:10px 15px;font:inherit;font-weight:750;cursor:pointer}.btn.primary{background:linear-gradient(100deg,#b9a5ff,#67e8f9);color:#08101e;border:0}.btn:disabled{opacity:.45;cursor:not-allowed}.status{border-radius:10px;padding:12px 14px;background:#0b1224;border:1px solid var(--line);color:var(--muted);overflow-wrap:anywhere}.status.good{border-color:#286544;color:#a7f3c0}.status.bad{border-color:#7f3434;color:#fecaca}.status.warn{border-color:#765c20;color:#f8df9b}label{display:block;color:var(--muted);font-size:.88rem;margin:12px 0 5px}input,textarea{width:100%;border:1px solid #394969;border-radius:9px;background:#090f20;color:var(--text);padding:11px;font:inherit}textarea{min-height:100px;resize:vertical}.small{font-size:.8rem;color:var(--muted)}.checks{display:grid;gap:8px;margin-top:12px}.check{border:1px solid var(--line);border-radius:10px;padding:12px;background:#0b1224}.key{font-family:ui-monospace,monospace;font-size:.78rem;word-break:break-all;color:#c9d7f3}.warning{border-left:3px solid var(--amber);background:#292313;color:#f8e6b2;border-radius:8px;padding:14px 16px;margin-top:18px}.footer{color:var(--muted);font-size:.85rem;margin-top:28px}@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><a class="brand" href="./">Q<span>Vault</span></a><span class="pill">Hybrid Signature Lab · Experimental</span><a href="./wallet.html">Wallet</a><a href="./smart-account-lab.html">Smart Account Lab</a><a href="./research.html">Research</a></div></header>
+<main class="wrap">
+<div class="eyebrow">FIPS 204 · ML-DSA-44 · BROWSER PROOF OF CONCEPT</div>
+<h1>Test a <span style="color:var(--cyan)">hybrid signature</span>.</h1>
+<p class="lead">Generate a temporary ML-DSA-44 keypair in this browser, connect an EVM wallet, then sign the same QMS-scoped challenge with both systems. The post-quantum signature is verified locally before the proof is displayed.</p>
+<div class="warning"><strong>Research demo only.</strong> This does not secure QVault wallet transfers, deploy a smart account, or make QMS accounts quantum-resistant. QMS Testnet currently uses standard Ethereum signatures for user accounts; its post-quantum finality layer is separate. Never paste or import a seed phrase. The ML-DSA secret key stays in page memory and is discarded when you clear or reload this page.</div>
+<div class="grid">
+<section class="card">
+<div class="eyebrow">01 · WALLET</div><h2>Connect your EVM wallet</h2>
+<div class="row"><button class="btn primary" id="connect">Connect Rabby / wallet</button><button class="btn" id="disconnect" disabled>Disconnect</button></div>
+<p id="walletStatus" class="status">Wallet not connected. No permission has been requested yet.</p>
+</section>
+<section class="card">
+<div class="eyebrow">02 · POST-QUANTUM KEY</div><h2>Generate temporary ML-DSA-44 key</h2>
+<button class="btn primary" id="generate">Generate ML-DSA-44 keypair</button>
+<p id="keyStatus" class="status">No keypair generated.</p>
+<div class="small">FIPS 204 sizes: public key 1,312 bytes · secret key 2,560 bytes · signature 2,420 bytes. Only the public key is displayed. Secret key is never exported or stored.</div>
+</section>
+<section class="card wide">
+<div class="eyebrow">03 · SIGN THE SAME CHALLENGE</div><h2>Build a QMS-scoped message</h2>
+<label for="purpose">Purpose</label><input id="purpose" maxlength="80" value="QVault Cohort II hybrid-signature research proof">
+<div class="row" style="margin-top:16px"><button class="btn primary" id="sign" disabled>Request EVM + ML-DSA signatures</button><button class="btn" id="clear">Clear temporary key and proof</button></div>
+<p id="signStatus" class="status">Connect a wallet and generate an ML-DSA keypair to begin.</p>
+<div class="checks">
+<div class="check"><strong>Challenge</strong><div id="challenge" class="key">Not created</div></div>
+<div class="check"><strong>ML-DSA-44 verification</strong><div id="pqResult" class="muted">Not signed</div></div>
+<div class="check"><strong>EVM wallet response</strong><div id="evmResult" class="muted">Not signed</div></div>
+<div class="check"><strong>Public key (hex)</strong><div id="publicKey" class="key">Not generated</div></div>
+<div class="check"><strong>ML-DSA signature (hex)</strong><div id="signature" class="key">Not signed</div></div>
+</div>
+</section>
+<section class="card wide">
+<div class="eyebrow">04 · TAMPER CHECK</div><h2>Verify the signature rejects changed data</h2>
+<p class="muted">This checks the ML-DSA signature against the original challenge and then a deliberately modified challenge. A correct implementation must accept the original and reject the altered message.</p>
+<button class="btn" id="tamper" disabled>Run tamper test</button>
+<p id="tamperStatus" class="status">Complete a hybrid signature first.</p>
+</section>
+</div>
+<p class="footer">Cryptography dependency: @noble/post-quantum 0.8.0 (pinned ESM import). The browser downloads the library code from esm.sh; the challenge, private key, and signatures are processed locally. This is an experimental demonstration, not an audited wallet or production key-management system.</p>
+</main>
+<script type="module">
+import { ml_dsa44 } from "https://esm.sh/@noble/post-quantum@0.8.0/ml-dsa.js";
+import { randomBytes } from "https://esm.sh/@noble/post-quantum@0.8.0/utils.js";
+const $=id=>document.getElementById(id);
+const encoder=new TextEncoder();
+const context=encoder.encode("QVault QMS Testnet 19480 hybrid-auth proof v1");
+let provider=null,account=null,keys=null,last=null;
+const toHex=b=>Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
+const fromHex=h=>Uint8Array.from(h.match(/.{1,2}/g)||[],x=>parseInt(x,16));
+const setStatus=(id,msg,kind="")=>{$(id).textContent=msg;$(id).className="status "+kind};
+function update(){ $("disconnect").disabled=!provider;$("sign").disabled=!(provider&&account&&keys);$("generate").disabled=false; }
+async function connect(){
+ const candidates=window.ethereum?.providers||[window.ethereum].filter(Boolean);
+ provider=candidates.find(p=>p?.isRabby)||window.ethereum;
+ if(!provider){setStatus("walletStatus","No injected wallet detected. Install or enable Rabby/MetaMask.","bad");return}
+ try{const a=await provider.request({method:"eth_requestAccounts"});account=a[0]||null;if(!account)throw Error("No account returned");const chain=await provider.request({method:"eth_chainId"});setStatus("walletStatus","Connected: "+account+" · chain "+parseInt(chain,16),"good");}
+ catch(e){provider=null;account=null;setStatus("walletStatus",(e.message||"Wallet connection cancelled").slice(0,160),"bad")}update();
+}
+$("connect").addEventListener("click",connect);
+$("disconnect").addEventListener("click",()=>{provider?.removeListener?.("accountsChanged",onAccounts);provider?.removeListener?.("chainChanged",onChain);provider=null;account=null;update();setStatus("walletStatus","Disconnected from this page. Wallet permission remains in extension settings.")});
+function onAccounts(a){account=a[0]||null;update();setStatus("walletStatus",account?"Connected: "+account:"Wallet account disconnected",account?"good":"warn")}
+async function onChain(c){setStatus("walletStatus","Connected: "+account+" · chain "+parseInt(c,16),"good")}
+$("generate").addEventListener("click",()=>{
+ try{keys=ml_dsa44.keygen();last=null;$("publicKey").textContent=toHex(keys.publicKey);$("signature").textContent="Not signed";$("pqResult").textContent="Keypair generated. No signature yet.";$("tamper").disabled=true;setStatus("keyStatus","ML-DSA-44 keypair generated in memory. Public key: 1,312 bytes. Secret key remains in memory only.","good");setStatus("signStatus","Ready. Sign the challenge with both the wallet and ML-DSA key.");update();}
+ catch(e){setStatus("keyStatus","Key generation failed: "+e.message,"bad")}
+});
+$("sign").addEventListener("click",async()=>{
+ if(!provider||!account||!keys)return;
+ const chain=await provider.request({method:"eth_chainId"});
+ if(chain!=="0x4c18"){setStatus("signStatus","Switch your wallet to QMS Testnet (Chain ID 19480), then try again.","warn");return}
+ const purpose=$("purpose").value.trim();if(!purpose){setStatus("signStatus","Enter a purpose for this proof.","warn");return}
+ $("sign").disabled=true;
+ try{
+  const nonce=toHex(randomBytes(32));
+  const message=["QVAULT-HYBRID-PROOF-V1","Chain ID: 19480","Account: "+account.toLowerCase(),"Purpose: "+purpose,"Nonce: "+nonce].join("\n");
+  const msg=encoder.encode(message);
+  const signature=ml_dsa44.sign(msg,keys.secretKey,{context});
+  const valid=ml_dsa44.verify(signature,msg,keys.publicKey,{context});
+  if(!valid)throw Error("ML-DSA signature did not verify");
+  $("challenge").textContent=message;
+  $("pqResult").textContent="VALID — ML-DSA-44 signature verified locally against the original challenge.";
+  $("signature").textContent=toHex(signature);
+  setStatus("signStatus","ML-DSA signature created and verified. Now approve the EVM personal-sign request in your wallet.","good");
+  const evmSig=await provider.request({method:"personal_sign",params:[ "0x"+toHex(msg), account ]});
+  last={message,signature,publicKey:keys.publicKey,evmSignature:evmSig};
+  $("evmResult").textContent="Wallet returned a personal_sign signature ("+((evmSig||"").length/2-1)+" bytes). This demo records the response; it does not submit a transaction or recover/verify the EVM signer.";
+  $("tamper").disabled=false;
+  setStatus("signStatus","Both signature operations completed. ML-DSA verified locally; EVM wallet approved personal_sign. No transaction was sent.","good");
+ }catch(e){setStatus("signStatus",(e.message||"Signing failed").slice(0,220),"bad");}
+ finally{update()}
+});
+$("tamper").addEventListener("click",()=>{
+ if(!last)return;
+ const original=encoder.encode(last.message),altered=encoder.encode(last.message+" altered");
+ const originalOk=ml_dsa44.verify(last.signature,original,last.publicKey,{context});
+ const alteredOk=ml_dsa44.verify(last.signature,altered,last.publicKey,{context});
+ setStatus("tamperStatus",originalOk&&!alteredOk?"PASS — original message accepted; modified message rejected.":"FAIL — unexpected verification result.",""+(originalOk&&!alteredOk?"good":"bad"));
+});
+$("clear").addEventListener("click",()=>{
+ if(keys?.secretKey)keys.secretKey.fill(0);
+ keys=null;last=null;$("publicKey").textContent="Not generated";$("signature").textContent="Not signed";$("challenge").textContent="Not created";$("pqResult").textContent="Not signed";$("evmResult").textContent="Not signed";$("tamper").disabled=true;setStatus("keyStatus","Temporary key cleared from page memory.","warn");setStatus("signStatus","Generate a new keypair to begin.");setStatus("tamperStatus","Complete a hybrid signature first.");update();
+});
+if(window.ethereum?.on){provider=window.ethereum;provider.on("accountsChanged",onAccounts);provider.on("chainChanged",onChain);provider=null;}
+update();
+</script>
+</body></html>
